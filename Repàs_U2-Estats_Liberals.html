@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ca"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22307a">
+<title>U2-L’inici dels Estats Liberals - 4C</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f7;--ink:#141a3a;--board:#22307a;--tile:#2d3f9e;--gold:#f2c14e;--red:#c8333b;--green:#2e8b57;--card:#fff;--muted:#5a6185;--bd:#d3d7ea;--ok:#1a7f4b;--okb:#e3f4ea;--ko:#b42318;--kob:#fde8e6;--ac:#2f4a8a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1030;--ink:#e8eaf6;--board:#18225c;--tile:#26368c;--card:#1a2150;--muted:#a6acd0;--bd:#343a6e;--ok:#5fd193;--okb:#16372a;--ko:#ff8b80;--kob:#3d1c1a;--ac:#8fa8f0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1030;--ink:#e8eaf6;--board:#18225c;--tile:#26368c;--card:#1a2150;--muted:#a6acd0;--bd:#343a6e;--ok:#5fd193;--okb:#16372a;--ko:#ff8b80;--kob:#3d1c1a;--ac:#8fa8f0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:46px}
+h1{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:clamp(1rem,3.2vh,1.6rem);margin:0}
+.view{flex:1;min-height:0;animation:viewIn .45s cubic-bezier(.2,.8,.2,1)}
+.view[hidden]{display:none!important}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+button{font-family:inherit;cursor:pointer;transition:transform .15s,filter .15s,box-shadow .2s,background .2s}
+button:active:not(:disabled){transform:scale(.93)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.back{background:var(--card);color:var(--ink);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-weight:600}
+.back.press{transform:translateX(-3px)}
+.back[hidden]{display:none}
+/* Menu */
+#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px;overflow:auto}
+#menu h2{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:clamp(1.5rem,5vw,2.6rem);margin:0;text-align:center}
+.cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.mc{width:min(280px,86vw);background:var(--card);color:var(--ink);border:2px solid var(--bd);border-radius:16px;padding:28px 20px;text-align:center;box-shadow:0 4px 14px rgba(20,26,58,.12);animation:float 3.6s ease-in-out infinite}
+.mc:nth-child(2){animation-delay:-1.8s}
+.mc.press{transform:translateY(-8px) scale(1.04);border-color:var(--gold);box-shadow:0 14px 28px rgba(20,26,58,.25);animation-play-state:paused}
+.mc .ic{font-size:3rem;display:block;margin-bottom:8px;transition:transform .3s}
+.mc.press .ic{transform:rotate(-10deg) scale(1.15)}
+.mc strong{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:1.4rem;display:block}
+.mc span.d{color:var(--muted);font-size:.9rem}
+@keyframes float{50%{transform:translateY(-6px)}}
+/* Jeopardy */
+#jeo{display:flex;flex-direction:column;gap:8px;padding:0 8px 8px}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,1fr);gap:5px;background:var(--board);padding:5px;border-radius:10px}
+.cat{color:#fff;text-align:center;font-weight:600;font-size:clamp(.65rem,2.2vh,.95rem);padding:4px 2px;display:flex;align-items:center;justify-content:center;line-height:1.15}
+.tile{background:var(--tile);color:var(--gold);border:0;border-radius:6px;font-family:"Rozha One",Georgia,serif;font-size:clamp(1rem,5vh,2.2rem);padding:0;min-height:0}
+.tile.in{animation:tileIn .5s backwards cubic-bezier(.2,.8,.2,1)}
+@keyframes tileIn{from{opacity:0;transform:scale(.4) rotateX(80deg)}}
+.tile.press:not(:disabled){transform:scale(1.07);filter:brightness(1.25);box-shadow:0 0 16px rgba(242,193,78,.55);z-index:1}
+.tile:disabled{color:transparent;background:#1b2560;cursor:default;opacity:.55}
+.teams{display:flex;gap:6px;align-items:stretch}
+.team{flex:1;min-width:0;background:var(--card);border-radius:8px;padding:4px 8px;border-left:5px solid var(--c);display:flex;align-items:center;gap:6px;opacity:.6;transform:scale(.97);transition:opacity .3s,transform .3s,box-shadow .3s}
+.team.on{opacity:1;transform:scale(1.04);box-shadow:0 0 0 2px var(--gold),0 4px 14px rgba(242,193,78,.45);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--gold),0 6px 20px rgba(242,193,78,.7)}}
+.team input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 .85rem "Work Sans",sans-serif}
+.score{font-family:"Rozha One",Georgia,serif;font-size:clamp(1rem,3vh,1.5rem);line-height:1}
+.score.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.7);color:var(--gold)}}
+.turn{font-size:.8rem;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.turn b{color:var(--ink)}
+header[hidden]{display:none}
+.turn>div{display:flex;gap:6px}
+input.score{width:4.2em;min-width:0;border:0;border-bottom:2px dashed transparent;background:transparent;color:var(--ink);text-align:right;padding:0;-moz-appearance:textfield;appearance:textfield;cursor:text;transition:border-color .2s}
+input.score:hover,input.score:focus{border-bottom-color:var(--gold);outline:0}
+input.score::-webkit-inner-spin-button,input.score::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.reset{background:none;border:1px solid var(--muted);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:.8rem}
+.reset.press{background:var(--muted);color:var(--bg)}
+dialog{border:0;border-radius:14px;max-width:720px;width:92%;max-height:94vh;overflow:auto;background:var(--card);color:var(--ink);padding:24px}
+dialog[open]{animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+dialog[open]::backdrop{animation:fade .3s}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-3deg)}}
+@keyframes fade{from{opacity:0}}
+dialog::backdrop{background:rgba(10,14,40,.75)}
+.meta{color:var(--muted);font-size:.9rem}.q{font-size:clamp(1.2rem,3vw,1.7rem);line-height:1.35;margin:10px 0 18px}
+.ans{background:var(--bg);border-left:5px solid var(--gold);padding:12px;border-radius:6px;margin-bottom:16px;line-height:1.45;animation:viewIn .4s}
+.b{border:0;border-radius:8px;padding:11px 14px;font-weight:600;font-size:.95rem;color:#fff}
+.b.press{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.primary{background:var(--board);width:100%}
+.award{display:flex;gap:10px}.award .b{flex:1}
+.plus{background:var(--green)}.minus{background:var(--red)}
+/* Ordena */
+#ord{overflow:auto}
+.ow{max-width:720px;margin:0 auto;padding:4px 16px 40px;font-family:Georgia,"Times New Roman",serif}
+.ow h2{font-size:1.4rem;margin:0 0 4px}
+.s{color:var(--muted);margin:0 0 16px;font:.92rem system-ui,sans-serif}
+.row{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;animation:rowIn .45s backwards cubic-bezier(.2,.8,.2,1);transition:border-color .3s,background .3s,transform .2s}
+@keyframes rowIn{from{opacity:0;transform:translateX(-30px)}}
+.row input,.row select{border:2px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.row input:focus,.row select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(47,74,138,.25)}
+.row input{width:56px;flex:none;font:700 1.1rem system-ui,sans-serif;text-align:center;padding:8px 4px}
+.row .t{flex:1;min-width:0}
+.row .x{font:.85rem system-ui,sans-serif;margin-top:4px;display:none}
+.row select{margin-top:6px;font:.9rem system-ui,sans-serif;padding:6px;max-width:100%}
+.row.ok{border-color:var(--ok);background:var(--okb)}.row.ko{border-color:var(--ko);background:var(--kob);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row.ok .x{display:block;color:var(--ok)}.row.ko .x{display:block;color:var(--ko)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.bar button{font:600 1rem system-ui,sans-serif;padding:11px 20px;border-radius:8px;border:2px solid var(--ac);background:var(--ac);color:#fff}
+.bar button.press{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.bar button.g{background:transparent;color:var(--ac)}
+#res{display:none;margin-top:18px;padding:14px;border-radius:10px;background:var(--card);border:2px solid var(--bd);font-family:system-ui,sans-serif;animation:viewIn .4s}
+#res b{font-size:1.3rem}
+#msg{color:var(--ko);font:.9rem system-ui,sans-serif;margin-top:10px;min-height:1.2em}
+#jeo{padding:0 16px 12px;gap:10px}
+.turn{order:-1;padding:10px 4px 0;font-size:1rem}
+.turn>div{display:contents}
+#menu2{order:-1}#reset{order:1}
+.reset{padding:8px 16px;font-size:.95rem;font-weight:600}
+.board{flex:none;margin:auto;width:min(100%,960px);grid-template-rows:auto repeat(5,60px)}
+.cat{font-size:.95rem}
+.tile{font-size:1.7rem}
+.teams{gap:14px}
+.team{flex-direction:column;align-items:stretch;gap:0;padding:12px 16px;border-left-width:8px;border-radius:12px}
+.team input{font:600 1.25rem "Work Sans",sans-serif}
+.team input.score{width:100%;text-align:left;font:400 2.6rem "Rozha One",Georgia,serif;line-height:1.15}
+h1{font-size:clamp(.95rem,2.8vw,1.6rem);line-height:1.15}
+.board{flex:1;min-height:0;margin:0;width:100%;grid-template-rows:auto repeat(5,minmax(0,1fr))}
+.cat{font-size:1.15rem}
+.tile{font-size:2.6rem}
+.team{padding:8px 14px}
+.team input{font-size:1.05rem}
+.team input.score{font-size:1.9rem}
+.team input[readonly]{cursor:default}
+#jeo.solo .teams,#jeo.solo #tspan{display:none}
+[hidden]{display:none!important}
+#mode,#setup{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:16px}
+#mode h2,#setup h2{font-family:"Rozha One",Georgia,serif;font-weight:400;font-size:2.2rem;margin:0;text-align:center}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(640px,90%)}
+.ni{font:600 1.2rem "Work Sans",sans-serif;padding:14px 16px;border:2px solid var(--bd);border-left:8px solid var(--gold);border-radius:10px;background:var(--card);color:var(--ink);transition:box-shadow .2s,transform .2s}
+.ni:focus{outline:0;box-shadow:0 0 0 3px var(--gold);transform:scale(1.02)}
+.cards{align-items:center}
+.cards .mc{width:min(250px,86vw)}
+.cards .mc.big{width:min(360px,86vw);padding:48px 22px;border-color:var(--gold);box-shadow:0 8px 26px rgba(242,193,78,.35)}
+.mc.big .ic{font-size:4.4rem}
+.mc.big strong{font-size:2rem}
+[data-go=ord]{order:-1}[data-go=cls]{order:1}
+#cls{overflow:auto}
+#cmsg{color:var(--ko);font:.9rem system-ui,sans-serif;margin-top:10px;min-height:1.2em}
+#cres{display:none;margin-top:18px;padding:14px;border-radius:10px;background:var(--card);border:2px solid var(--bd);font-family:system-ui,sans-serif;animation:viewIn .4s}
+#cres b{font-size:1.3rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+html{-webkit-text-size-adjust:100%}
+@supports(height:100dvh){html{height:100dvh}}
+:root{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+body{-webkit-tap-highlight-color:transparent}
+button,select,.tile{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.back,.reset{min-height:40px}
+#menu,#mode,#setup{justify-content:safe center}
+#jeo{overflow:auto;padding:0 clamp(8px,2vw,16px) 12px;gap:8px}
+.board{min-height:340px;gap:clamp(3px,.8vw,6px)}
+.cat{font-size:clamp(.58rem,min(1.9vw,3.4vh),1.15rem);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.tile{font-size:clamp(1.05rem,min(4.6vw,7.5vh),2.6rem);min-height:44px}
+.turn{font-size:clamp(.85rem,2.4vw,1rem);flex-wrap:wrap}
+.team input{font-size:clamp(.9rem,2.4vw,1.05rem)}
+.team input.score{font-size:clamp(1.2rem,min(4.5vw,5vh),1.9rem)}
+dialog{width:min(88%,580px);max-height:86vh;max-height:86dvh;padding:18px 20px;overscroll-behavior:contain}
+.q{font-size:clamp(1rem,min(2.6vw,4.8vh),1.45rem);margin:8px 0 14px}
+.ans{padding:10px 12px;margin-bottom:12px;font-size:.98rem}
+.b{padding:12px 14px;min-height:46px}
+.award{flex-wrap:wrap}.award .b{min-width:150px}
+.ow{padding:4px clamp(10px,3vw,16px) 40px}
+.row input,.row select{min-height:44px}
+.row select{font-size:16px;padding:8px}
+.bar button{min-height:46px}
+@media (max-width:640px){.teams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team{padding:6px 10px;border-left-width:6px}.names{grid-template-columns:1fr}}
+@media (max-width:520px){.cards .mc.big{padding:30px 18px}.mc{padding:20px 16px}#mode h2,#setup h2{font-size:1.7rem}.bar button{flex:1}}
+/* Tablets i pantalles àmplies: llistes en 2 columnes */
+@media (min-width:820px){.ow{max-width:1000px}#list,#clist{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}#list .row,#clist .row{margin-bottom:0}}
+/* Mòbil en horitzontal (pantalla baixa): tot compacte, joc amb tauler a l'esquerra i panell lateral */
+@media (orientation:landscape) and (max-height:520px){
+header{padding:4px 10px;min-height:34px;gap:8px}
+.back{min-height:32px;padding:3px 10px}
+h1{font-size:clamp(.85rem,min(2.8vw,5vh),1.3rem)}
+#menu,#mode,#setup{gap:12px;padding:8px 12px}
+#menu h2,#mode h2,#setup h2{font-size:clamp(1.1rem,6vh,1.6rem)}
+.cards{flex-wrap:nowrap;gap:10px;width:100%;max-width:900px}
+.cards .mc,.cards .mc.big{width:auto;flex:1 1 0;min-width:0;padding:12px 10px}
+.cards .mc.big{flex-grow:1.25}
+.mc .ic,.mc.big .ic{font-size:1.9rem;margin-bottom:2px}
+.mc strong,.mc.big strong{font-size:clamp(.9rem,5vh,1.25rem)}
+.mc span.d{font-size:.75rem}
+.names{grid-template-columns:1fr 1fr;gap:8px}
+.ni{padding:8px 12px;font-size:1rem}
+#go{min-height:40px}
+#jeo{display:grid;grid-template-columns:minmax(0,1fr) clamp(180px,27vw,270px);grid-template-rows:auto minmax(0,1fr);gap:6px 10px;padding:6px 10px}
+#jeo.solo{grid-template-columns:minmax(0,1fr) clamp(130px,18vw,180px)}
+.board{grid-column:1;grid-row:1/3;min-height:0;height:100%;width:100%}
+.tile{min-height:0}
+.turn{grid-column:2;grid-row:1;padding:0;flex-wrap:wrap;justify-content:flex-start;gap:6px;align-self:start}
+#tspan{flex:1 1 100%;font-size:.85rem}
+.turn .reset{flex:1 1 auto;min-height:32px;padding:4px 8px;font-size:.78rem}
+.teams{grid-column:2;grid-row:2;display:flex;grid-template-columns:none;flex-direction:column;gap:5px;min-height:0;padding:3px;overflow:auto}
+.team,.team.on{flex:1 1 0;max-height:70px;min-height:34px;flex-direction:row;align-items:center;gap:6px;padding:3px 8px;border-left-width:5px;border-radius:8px}
+.team.on{transform:scale(1.02)}
+.team input{font-size:.9rem}
+.team input.score{width:3.4em;flex:none;text-align:right;font-size:1.2rem;line-height:1}
+dialog{width:min(92%,640px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px 16px}
+.q{margin:4px 0 10px}
+.ans{padding:8px 10px;margin-bottom:8px;font-size:.9rem}
+.b{min-height:40px;padding:8px 12px}
+.award .b{min-width:120px}
+.ow h2{font-size:1.15rem}
+.s{margin-bottom:10px;font-size:.85rem}
+.row{padding:8px 10px}
+}
+@media (hover:hover){
+.back:hover{transform:translateX(-3px)}
+.mc:hover{transform:translateY(-8px) scale(1.04);border-color:var(--gold);box-shadow:0 14px 28px rgba(20,26,58,.25);animation-play-state:paused}
+.mc:hover .ic{transform:rotate(-10deg) scale(1.15)}
+.tile:hover:not(:disabled){transform:scale(1.07);filter:brightness(1.25);box-shadow:0 0 16px rgba(242,193,78,.55);z-index:1}
+.reset:hover{background:var(--muted);color:var(--bg)}
+.b:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.bar button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+}
+</style></head><body><div id="app">
+<header id="hdr"><button class="back" id="back" hidden>← Menú</button><h1 id="title">U2-L’inici dels Estats Liberals - 4C</h1></header>
+
+<section class="view" id="menu">
+<h2>Què vols fer?</h2>
+<div class="cards">
+<button class="mc big" data-go="mode"><span class="ic">❓</span><strong>Preguntes</strong><span class="d">Jeopardy per equips i per torns</span></button>
+<button class="mc" data-go="ord"><span class="ic">⏳</span><strong>Ordena cronològicament</strong><span class="d">Revolució Francesa: ordre i etapes</span></button>
+<button class="mc" data-go="cls"><span class="ic">📜</span><strong>Classificació de textos</strong><span class="d">Quin tipus de text històric és?</span></button>
+</div></section>
+
+<section class="view" id="cls" hidden><div class="ow"><h2>Classificació de textos</h2><p class="s">Classifica cada text segons el tipus de document històric al qual pertany i prem «Comprovar».</p><div id="clist"></div><div id="cmsg"></div><div class="bar"><button id="cchk">Comprovar</button><button class="g" id="crst">Reintentar (nou ordre)</button></div><div id="cres"></div></div></section>
+<section class="view" id="mode" hidden><h2>Com vols jugar?</h2><div class="cards">
+<button class="mc" data-start="team"><span class="ic">👥</span><strong>Per equips</strong><span class="d">Torns, equips i puntuació</span></button>
+<button class="mc" data-start="solo"><span class="ic">🙋</span><strong>Individual</strong><span class="d">Només les preguntes, sense punts</span></button>
+</div></section>
+<section class="view" id="setup" hidden><h2>Noms dels equips</h2><div class="names" id="names"></div><button class="b primary" id="go" style="width:min(640px,90%);font-size:1.1rem">Comença el joc</button></section>
+<section class="view" id="jeo" hidden>
+<div class="board" id="board"></div>
+<div class="turn"><span id="tspan">Torn de: <b id="who"></b></span><div><button class="reset" id="menu2">← Menú</button><button class="reset" id="reset">Reinicia la partida</button></div></div>
+<div class="teams" id="teams"></div>
+</section>
+
+<section class="view" id="ord" hidden><div class="ow">
+<h2>Ordena les etapes de la Revolució Francesa</h2>
+<p class="s">Escriu un número de l’1 al 16 davant de cada fet (1 = el més antic) i tria a quina de les 4 etapes pertany. Després prem «Comprovar».</p>
+<div id="list"></div><div id="msg"></div>
+<div class="bar"><button id="chk">Comprovar</button><button class="g" id="rst">Reintentar (nou ordre)</button></div>
+<div id="res"></div></div></section>
+</div>
+
+<dialog id="dlg"><div class="meta" id="meta"></div><div class="q" id="q"></div>
+<button class="b primary" id="show">Mostra la resposta</button>
+<div id="after" hidden><div class="ans" id="ans"></div><div class="meta" id="turnq" style="margin-bottom:8px"></div><div class="award" id="aw"><button class="b minus" id="no"></button><button class="b plus" id="yes"></button></div><button class="b primary" id="cl" hidden>Tanca</button></div></dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const later=fn=>setTimeout(fn,160);
+/* feedback tàctil: sense cursor, l'animació s'activa en tocar */
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(b&&!b.disabled)b.classList.add("press")},{passive:true});
+["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>setTimeout(()=>document.querySelectorAll(".press").forEach(x=>x.classList.remove("press")),260)));
+function go(v){["menu","mode","setup","jeo","ord","cls"].forEach(k=>$(k).hidden=k!==v);cv=v;$("back").hidden=v==="menu";$("hdr").hidden=v==="jeo";
+ const e=$(v);e.style.animation="none";e.offsetHeight;e.style.animation="";if(v==="jeo")board(true);if(v==="ord")render();if(v==="cls")crender();location.hash=v==="menu"?"":v}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>later(()=>go(b.dataset.go)));
+$("back").onclick=()=>go(cv==="setup"?"mode":"menu");$("menu2").onclick=()=>go("menu");
+
+/* ---------- JEOPARDY ---------- */
+const C=[
+["Revolució Americana",[
+["Quantes colònies tenia el Regne Unit a Amèrica?","13 colònies."],
+["Quin dia es va proclamar la independència dels Estats Units?","El 4 de juliol de 1776."],
+["Qui va ser el primer president dels Estats Units?","George Washington."],
+["En quin any el Regne Unit va reconèixer la independència dels Estats Units?","El 1783, després d’una llarga guerra."],
+["Anomena tres característiques de la Constitució dels EUA de 1787.","Separació de poders; govern republicà amb un president escollit; estructura federal; Declaració de Drets (llibertat de religió, premsa, expressió, reunió i judici amb jurat)."]]],
+["Orígens i Assemblea",[
+["Quin rei va convocar els Estats Generals el 1789?","Lluís XVI."],
+["Què eren els “quaderns de queixes”?","Documents on els estaments escrivien les seves peticions per als Estats Generals."],
+["Quina presó es va assaltar el 14 de juliol de 1789 i què simbolitzava?","La Bastilla, símbol de l’absolutisme."],
+["Què va ser “la gran por”?","Una revolta camperola: van assaltar castells, cremar escriptures de propietat i exigir l’abolició dels drets senyorials."],
+["Defineix sufragi censatari i digues quina constitució l’establia.","Només podien votar els homes majors de 25 anys amb un determinat nivell de riquesa. L’establia la Constitució de 1791."]]],
+["Convenció i Terror",[
+["Com s’anomenaven les classes populars de París?","Els sans-culottes."],
+["Quina diferència hi havia entre girondins i jacobins?","Girondins: republicans moderats. Jacobins: republicans més radicals, vinculats als sans-culottes."],
+["Quin organisme dirigia Robespierre?","El Comitè de Salvació Pública."],
+["Què era la Llei de sospitosos?","Permetia als tribunals revolucionaris castigar amb presó o guillotina els sospitosos d’oposar-se a la Convenció."],
+["Anomena tres mesures socials del govern jacobí.","Ensenyament obligatori, redistribució de la terra, preu màxim als productes bàsics, mínim salarial, lleva en massa, Constitució i Declaració de Drets de 1793."]]],
+["Directori i Napoleó",[
+["Quants membres formaven el Directori?","Cinc."],
+["En quin any va fer Napoleó el seu cop d’estat?","El 1799."],
+["Què eren els prefectes?","Representants de l’Estat en els departaments de França per fer complir les ordres del govern."],
+["Quins tres codis va promulgar Napoleó i en quins anys?","Civil (1804), de Comerç (1807) i Penal (1810)."],
+["Què va ser la reacció termidoriana?","El cop d’estat dels republicans moderats el 1794 contra els jacobins; va portar al Directori (1795)."]]],
+["Restauració i Nacionalisme",[
+["En quina batalla va ser derrotat definitivament Napoleó?","Waterloo (1815)."],
+["Qui va presidir el Congrés de Viena?","El canceller austríac Metternich."],
+["Què era la Santa Aliança?","Coalició militar d’Àustria, Prússia i Rússia per mantenir l’absolutisme, amb ajuda mútua contra revolucions liberals."],
+["Defineix liberalisme.","Doctrina política i econòmica basada en drets i llibertats individuals, igualtat davant la llei, sobirania nacional, divisió de poders, propietat privada i lliure mercat."],
+["Diferencia nacionalisme disgregador i unificador, amb un exemple de cada.","Disgregador: separar-se d’un estat més gran (Grècia, Bèlgica). Unificador: unir territoris en un sol estat-nació (Itàlia, Alemanya)."]]]];
+const COL=["#c8333b","#2d6cdf","#2e8b57","#e0a20f"];
+let teams=[1,2,3,4].map(n=>({name:"Equip "+n,score:0})),used={},cur=null,turn=0,done=false,mode="team",cv="menu";
+function board(anim){const b=$("board");b.innerHTML="";
+ C.forEach(c=>{const d=document.createElement("div");d.className="cat";d.textContent=c[0];b.append(d)});
+ for(let r=0;r<5;r++)C.forEach((c,i)=>{const t=document.createElement("button");t.className="tile"+(anim?" in":"");
+  if(anim)t.style.animationDelay=(i*60+r*70)+"ms";
+  t.textContent=mode==="team"?(r+1)*100:r+1;t.disabled=!!used[i+"-"+r];t.onclick=()=>{t.classList.add("press");later(()=>openQ(i,r))};b.append(t)})}
+function buildTeams(){const w=$("teams");w.innerHTML="";teams.forEach((t,i)=>{const d=document.createElement("div");d.className="team";d.style.setProperty("--c",COL[i]);
+ d.innerHTML=`<input aria-label="Nom de l’equip"><input class="score" type="number" step="100" aria-label="Puntuació (toca per modificar)" title="Toca per modificar els punts">`;
+ const sc=d.querySelector(".score");sc.oninput=()=>{t.score=parseInt(sc.value,10)||0};const inp=d.querySelector("input");inp.value=t.name;inp.readOnly=true;inp.oninput=()=>{t.name=inp.value;$("who").textContent=teams[turn].name};
+ w.append(d)});upd()}
+function upd(bumpI){[...$("teams").children].forEach((d,i)=>{d.classList.toggle("on",i===turn);const s=d.querySelector(".score");s.value=teams[i].score;
+ if(i===bumpI){s.classList.remove("bump");s.offsetHeight;s.classList.add("bump")}});$("who").textContent=teams[turn].name}
+function openQ(i,r){if($("dlg").open)return;cur={i,r,p:(r+1)*100};done=false;const q=C[i][1][r],t=teams[turn];
+ $("meta").textContent=C[i][0]+(mode==="team"?" · "+cur.p+" punts":"");$("q").textContent=q[0];$("ans").textContent=q[1];
+ $("turnq").textContent=mode==="team"?"Respon: "+t.name:"";$("turnq").hidden=$("aw").hidden=mode!=="team";$("cl").hidden=mode==="team";$("yes").textContent="✓ Correcta +"+cur.p;$("no").textContent="✗ Incorrecta −"+cur.p;
+ $("after").hidden=true;$("show").hidden=false;$("dlg").showModal()}
+function award(sign){if(done)return;done=true;navigator.vibrate&&navigator.vibrate(sign>0?20:40);const i=turn;teams[i].score+=sign*cur.p;$("dlg").close();setTimeout(()=>upd(i),50)}
+$("cl").onclick=()=>$("dlg").close();$("yes").onclick=()=>award(1);$("no").onclick=()=>award(-1);
+$("show").onclick=()=>{$("after").hidden=false;$("show").hidden=true};
+$("dlg").addEventListener("close",()=>{if(cur){used[cur.i+"-"+cur.r]=1;cur=null;turn=(turn+1)%teams.length;board();upd()}});
+let rt;$("reset").onclick=()=>{const b=$("reset");if(!b.dataset.s){b.dataset.s=1;b.textContent="Segur? Torna a prémer";rt=setTimeout(()=>{delete b.dataset.s;b.textContent="Reinicia la partida"},3000);return}
+clearTimeout(rt);delete b.dataset.s;b.textContent="Reinicia la partida";used={};turn=0;teams.forEach(t=>t.score=0);board(true);upd()};
+$("names").innerHTML=COL.map((c,i)=>`<input class="ni" style="border-left-color:${c}" value="Equip ${i+1}" aria-label="Nom de l’equip ${i+1}" maxlength="22">`).join("");
+function startJeo(m){mode=m;used={};turn=0;teams.forEach((t,i)=>{t.score=0;if(m==="team"){t.name=document.querySelectorAll(".ni")[i].value.trim()||"Equip "+(i+1)}});$("jeo").classList.toggle("solo",m==="solo");buildTeams();go("jeo")}
+document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>later(()=>b.dataset.start==="team"?go("setup"):startJeo("solo")));
+$("go").onclick=()=>startJeo("team");
+buildTeams();
+
+/* ---------- ORDENA ---------- */
+const E=[
+["Reunió dels Estats Generals","5 maig 1789",0],["Jurament del Joc de Pilota","20 juny 1789",0],["Presa de la Bastilla","14 juliol 1789",0],
+["Declaració dels Drets de l’Home i del Ciutadà","26 agost 1789",0],["Fugida de Varennes","20-21 juny 1791",0],["Constitució de 1791","3 setembre 1791",0],
+["Guerra contra Àustria i Prússia","20 abril 1792",1],["Assalt al palau de les Tulleries","10 agost 1792",1],
+["Proclamació de la Primera República","22 setembre 1792",2],["Execució de Lluís XVI","21 gener 1793",2],["Creació del Comitè de Salvació Pública","6 abril 1793",2],
+["Constitució de 1793","24 juny 1793",2],["Política del Terror: Llei de Sospitosos","17 setembre 1793",2],["Caiguda dels jacobins: reacció termidoriana","27 juliol 1794",2],
+["Constitució de 1795","22 agost 1795",3],["Cop d’estat de Napoleó","9 novembre 1799",3]];
+const S=["Assemblea Nacional Constituent","Assemblea Legislativa","Convenció Nacional","Directori"],N=E.length;
+const list=$("list"),res=$("res"),msg=$("msg");let order=[];
+function shuffle(){const a=E.map((_,i)=>i);do{for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.every((v,i)=>v===i));return a}
+function render(){order=shuffle();res.style.display="none";msg.textContent="";list.innerHTML="";
+ order.forEach((idx,pos)=>{const r=document.createElement("div");r.className="row";r.style.animationDelay=pos*45+"ms";
+  r.innerHTML='<input type="number" min="1" max="'+N+'" inputmode="numeric" aria-label="Ordre del fet"><div class="t"><span class="n"></span><br><select aria-label="Etapa"><option value="">Etapa…</option>'+S.map(s=>"<option>"+s+"</option>").join("")+'</select><div class="x"></div></div>';
+  r.querySelector(".n").textContent=E[idx][0];list.appendChild(r)})}
+function check(){const rows=[...list.children],vals=rows.map(r=>parseInt(r.querySelector("input").value,10)),sv=rows.map(r=>r.querySelector("select").value);
+ if(vals.some(v=>isNaN(v))||sv.some(v=>v==="")){msg.textContent="Falta posar el número o l’etapa a algun fet.";return}
+ msg.textContent="";let ok=0,okS=0;
+ rows.forEach((r,pos)=>{const idx=order[pos],right=idx+1,mine=vals[pos],x=r.querySelector(".x");r.classList.remove("ok","ko");r.style.animationDelay="0ms";void r.offsetWidth;
+  const nOk=mine===right,sOk=sv[pos]===S[E[idx][2]];if(nOk)ok++;if(sOk)okS++;r.classList.add(nOk&&sOk?"ok":"ko");
+  x.innerHTML=(nOk?"✓ Ordre correcte ("+right+")":"✗ Ordre: has posat "+mine+"; era el "+right)+"<br>"+(sOk?"✓ Etapa correcta":"✗ Etapa: has triat «"+sv[pos]+"»; era «"+S[E[idx][2]]+"»")+"<br>Data: "+E[idx][1]});
+ const dup=new Set(vals).size<N?" Has repetit algun número.":"";res.style.display="block";
+ res.innerHTML="<b>Ordre: "+ok+" / "+N+"</b><br><b>Etapa: "+okS+" / "+N+"</b><br>"+dup+(ok===N&&okS===N?" Perfecte! 🎉":" Revisa els marcats en vermell i torna-ho a provar.");
+ res.scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("chk").onclick=check;$("rst").onclick=render;
+/* ---------- CLASSIFICACIÓ ---------- */
+const T=[["Deute públic francès, 1780",5],["Quadern de queixes, 1789",4],["Què és el Tercer Estat? de Sieyès, 1789",2],["Declaració de Drets de l’Home i del Ciutadà, 1789",0],["Constitució de França, 1791",0],["Sentència i documentació del procés judicial contra Lluís XVI, 1793",6],["Constitució de França, 1793",0],["Peticions dels sans-culottes, 1793",4],["Discurs de Robespierre, 1793",2],["Memòries de madame Roland, 1793",3],["Manifest de Napoleó, 1799",2],["Codi civil napoleònic, 1804",0],["«El Antiguo Régimen y la Revolución», d’Alexis de Tocqueville, 1856",1]];
+const K=["Històric-jurídic","Històric-historiogràfic","Històric-circumstancial","Històric-literari","Històric-social","Històric-econòmic","Històric-judicial"];
+let co=[];const cl=$("clist");
+function crender(){co=T.map((_,i)=>i).sort(()=>Math.random()-.5);$("cres").style.display="none";$("cmsg").textContent="";cl.innerHTML="";
+ co.forEach((idx,p)=>{const r=document.createElement("div");r.className="row";r.style.animationDelay=p*45+"ms";
+  r.innerHTML='<div class="t"><span class="n"></span><br><select aria-label="Tipus de text"><option value="">Tipus…</option>'+K.map((k,i)=>'<option value="'+i+'">'+k+(i===2?" (contingut social o polític)":"")+"</option>").join("")+'</select><div class="x"></div></div>';
+  r.querySelector(".n").textContent=T[idx][0];cl.appendChild(r)})}
+function cchk(){const rows=[...cl.children],v=rows.map(r=>r.querySelector("select").value);
+ if(v.some(x=>x==="")){$("cmsg").textContent="Falta triar el tipus d’algun text.";return}
+ $("cmsg").textContent="";let ok=0;
+ rows.forEach((r,p)=>{const idx=co[p],good=T[idx][1],x=r.querySelector(".x");r.classList.remove("ok","ko");r.style.animationDelay="0ms";void r.offsetWidth;
+  const y=+v[p]===good;if(y)ok++;r.classList.add(y?"ok":"ko");x.textContent=y?"✓ Correcte":"✗ Has triat «"+K[v[p]]+"»; era «"+K[good]+"»"});
+ $("cres").style.display="block";$("cres").innerHTML="<b>Encerts: "+ok+" / "+T.length+"</b><br>"+(ok===T.length?"Perfecte! 🎉":"Revisa els marcats en vermell i torna-ho a provar.");
+ $("cres").scrollIntoView({behavior:"smooth",block:"nearest"})}
+$("cchk").onclick=cchk;$("crst").onclick=crender;
+{const h=location.hash.slice(1);if(["ord","cls","mode"].includes(h))go(h)}
+</script></body></html>
